@@ -1,3 +1,7 @@
+## Version 3.0.1 for SPT 4.1.2
+
+Initial release for SPT 4.1.2
+
 ## Version 3.0.0 for SPT 4.0.*
 
 New config is REQUIRED!

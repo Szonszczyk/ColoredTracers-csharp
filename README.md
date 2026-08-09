@@ -3,7 +3,7 @@
 Better description, download count and comments can be found on: [SPT Forge Link](https://forge.sp-tarkov.com/mod/2037/colored-tracers)
 
 Server mod for Single Player Tarkov (SPT) adding colored tracers to every ammo in the game\
-Dependency: [ColorConverterAPI](https://forge.sp-tarkov.com/mod/1090/color-converter-api)
+Dependency: [ColorConverterAPI](https://forge.sp-tarkov.com/mod/1090/color-converter-api) [GitHub Link](https://github.com/RaiRaiTheRaichu/ColorConverterAPI)
 
 ## Features
 - Coloring tracers:
@@ -16,4 +16,4 @@ Dependency: [ColorConverterAPI](https://forge.sp-tarkov.com/mod/1090/color-conve
 
 ## Compatibility with SPT versions
 
-4.0.* - current version
+4.1.2 - current version

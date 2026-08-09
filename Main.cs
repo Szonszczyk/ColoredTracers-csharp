@@ -1,35 +1,30 @@
 using ColoredTracers.CustomClasses;
+using ColoredTracers.Helpers;
 using ColoredTracers.Interfaces;
 using ColoredTracers.Loaders;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.DI;
-using SPTarkov.Server.Core.Helpers;
-using SPTarkov.Server.Core.Models.Logging;
-using SPTarkov.Server.Core.Models.Utils;
-using SPTarkov.Server.Core.Services;
 
 namespace ColoredTracers;
 
-[Injectable(TypePriority = OnLoadOrder.PostSptModLoader + 3)]
+[Injectable(TypePriority = OnLoadOrder.PostLoad + 3)]
 public class ColoredTracers(
-    ISptLogger<ColoredTracers> logger,
-    DatabaseService databaseService,
-    ModHelper modHelper
+    CustomLogger logger,
+    ConfigLoader configLoader,
+    CustomBulletsManager customBulletsManager
 ) : IOnLoad
 {
-    public Task OnLoad()
+    public Task OnLoadAsync(CancellationToken cancellationToken)
     {
-        ConfigLoader configLoader = new(logger, modHelper);
         var config = configLoader.Config;
         if (config.ModEnabled == false) return Task.CompletedTask;
 
         if (!IsPluginLoaded() && config.VerifyColorConverterAPI)
         {
-            logger.LogWithColor($"[{GetType().Namespace}] Mod failed to load because ColorConverterAPI is missing from BepInEx/plugins folder. You can download it at this link: https://forge.sp-tarkov.com/mod/1090/color-converter-api", LogTextColor.Red);
+            logger.Error($"Mod failed to load because ColorConverterAPI is missing from BepInEx/plugins folder");
             return Task.CompletedTask;
         }
 
-        CustomBulletsManager customBulletsManager = new(logger, databaseService);
         customBulletsManager.LoadBullets();
 
         var maxValue = config.BasedOn switch
@@ -52,7 +47,7 @@ public class ColoredTracers(
         {
             if (!ValidateColorProfile(colorProfile))
             {
-                logger.LogWithColor($"[{GetType().Namespace}] Color profile {config.ColorProfile} must be consecutive integers starting from 0!", LogTextColor.Red);
+                logger.Error($"Color profile {config.ColorProfile} must be consecutive integers starting from 0!");
                 config.UseColorProfile = false;
             }
         }
@@ -108,7 +103,7 @@ public class ColoredTracers(
         }
 
         if (customBulletsManager.TracersChanged > 0)
-            logger.LogWithColor($"[{GetType().Namespace}] Added {customBulletsManager.TracersChanged} tracers to {customBulletsManager.bullets.Count} bullets!", LogTextColor.Green);
+            logger.Ok($"Added {customBulletsManager.TracersChanged} tracers to {customBulletsManager.bullets.Count} bullets!");
         return Task.CompletedTask;
     }
     private static bool IsPluginLoaded()
@@ -144,5 +139,4 @@ public class ColoredTracers(
 
         return valid;
     }
-
 }
